@@ -1,0 +1,39 @@
+{
+  "name": "hardware-pos-system",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "core": "yarn workspace @pos/core",
+    "mobile": "yarn workspace @pos/mobile",
+    "desktop": "yarn workspace @pos/desktop",
+    "mobile:android": "yarn workspace @pos/mobile android",
+    "mobile:ios": "yarn workspace @pos/mobile ios",
+    "desktop:dev": "yarn workspace @pos/desktop dev",
+    "desktop:build": "yarn workspace @pos/desktop build",
+    "build:all": "lerna run build",
+    "test": "lerna run test"
+  },
+  "devDependencies": {
+    "lerna": "^9.0.0",
+    "typescript": "^5.3.0",
+    "@typescript-eslint/eslint-plugin": "^6.0.0",
+    "@typescript-eslint/parser": "^6.0.0",
+    "eslint": "^8.0.0",
+    "prettier": "^3.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jeally04/ZyDesktop.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/jeally04/ZyDesktop/issues"
+  },
+  "homepage": "https://github.com/jeally04/ZyDesktop#readme"
+}
