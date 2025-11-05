@@ -1,65 +1,69 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
-import { List, Text, Chip, IconButton } from 'react-native-paper';
-import { Product, formatCurrency } from '@pos/core';
+import { StyleSheet } from 'react-native';
+import { Card, Text, Chip } from 'react-native-paper';
+import { Sale, formatCurrency, formatDateTime } from '@pos/core';
 
-interface InventoryItemProps {
-  product: Product;
+interface SaleCardProps {
+  sale: Sale;
 }
 
-export const InventoryItem: React.FC<InventoryItemProps> = ({ product }) => {
-  const isLowStock = product.stock <= product.minStock;
+export const SaleCard: React.FC<SaleCardProps> = ({ sale }) => {
+  const getStatusColor = () => {
+    switch (sale.status) {
+      case 'completed':
+        return '#22c55e';
+      case 'refunded':
+        return '#ef4444';
+      default:
+        return '#64748b';
+    }
+  };
 
   return (
-    <List.Item
-      title={product.name}
-      description={`${product.category} • ${product.barcode}`}
-      left={props => <List.Icon {...props} icon="package-variant" />}
-      right={() => (
-        <View style={styles.right}>
-          <View>
-            <Text style={styles.price}>{formatCurrency(product.price)}</Text>
-            <Chip
-              mode="outlined"
-              style={[styles.chip, isLowStock && styles.chipLow]}
-              textStyle={styles.chipText}
-            >
-              {product.stock} {product.unit}
-            </Chip>
-          </View>
-          <IconButton icon="chevron-right" />
-        </View>
-      )}
-      style={styles.item}
-    />
+    <Card style={styles.card}>
+      <Card.Content>
+        <Text variant="titleMedium">{sale.transactionId}</Text>
+        <Text variant="bodySmall" style={styles.date}>
+          {formatDateTime(sale.createdAt)}
+        </Text>
+        <Text variant="bodySmall" style={styles.cashier}>
+          Cashier: {sale.cashier}
+        </Text>
+        <Text variant="headlineSmall" style={styles.total}>
+          {formatCurrency(sale.total)}
+        </Text>
+        <Chip
+          mode="outlined"
+          textStyle={{ color: getStatusColor() }}
+          style={[styles.chip, { borderColor: getStatusColor() }]}
+        >
+          {sale.status}
+        </Chip>
+      </Card.Content>
+    </Card>
   );
 };
 
 const styles = StyleSheet.create({
-  item: {
-    backgroundColor: '#fff',
+  card: {
+    marginBottom: 12,
+    elevation: 2,
+  },
+  date: {
+    color: '#64748b',
+    marginTop: 4,
+  },
+  cashier: {
+    color: '#64748b',
+    marginTop: 2,
     marginBottom: 8,
-    borderRadius: 8,
-    elevation: 1,
   },
-  right: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  price: {
-    fontSize: 16,
+  total: {
+    color: '#2563eb',
     fontWeight: 'bold',
-    textAlign: 'right',
-    marginBottom: 4,
+    marginBottom: 8,
   },
   chip: {
-    alignSelf: 'flex-end',
-  },
-  chipLow: {
-    backgroundColor: '#fee2e2',
-    borderColor: '#ef4444',
-  },
-  chipText: {
-    fontSize: 12,
+    alignSelf: 'flex-start',
   },
 });

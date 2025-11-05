@@ -19,12 +19,9 @@
     "sourceMap": true,
     "composite": true
   },
-  "include": ["src", "App.tsx"],
+  "include": ["src", "App.tsx", "../core/src"],
   "exclude": ["node_modules", "babel.config.js", "metro.config.js"],
- "files": [],
   "references": [
-    { "path": "packages/core" },
-    { "path": "packages/mobile" }
+    { "path": "../core" }
   ]
 }
-

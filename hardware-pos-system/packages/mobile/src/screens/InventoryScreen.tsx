@@ -1,79 +1,66 @@
-import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, FlatList, Alert } from 'react-native';
-import { Searchbar, FAB, Portal, Modal } from 'react-native-paper';
-import { useCart, useProducts, Product } from '@pos/core';
-import { ProductCard } from '../components/ProductCard';
-import { CartSummary } from '../components/CartSummary';
-import { BarcodeScannerModal } from '../components/BarcodeScannerModal';
+import React, { useState } from 'react';
+import { View, StyleSheet, FlatList } from 'react-native';
+import { Searchbar, FAB, Chip } from 'react-native-paper';
+import { useProducts } from '@pos/core';
+import { InventoryItem } from '../components/InventoryItem';
+import { AddProductModal } from '../components/AddProductModal';
 
-export const POSScreen = () => {
+export const InventoryScreen = () => {
   const [searchQuery, setSearchQuery] = useState('');
-  const [showScanner, setShowScanner] = useState(false);
-  const { cart, addToCart } = useCart();
-  const { filteredProducts, search } = useProducts();
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [filterType, setFilterType] = useState<'all' | 'low-stock'>('all');
+  const { filteredProducts, lowStockProducts, search } = useProducts();
 
-  useEffect(() => {
-    if (searchQuery) {
-      search(searchQuery);
-    }
-  }, [searchQuery]);
-
-  const handleBarcodeScanned = (barcode: string) => {
-    // Find product by barcode
-    const product = filteredProducts.find(p => p.barcode === barcode);
-    if (product) {
-      const result = addToCart(product, 1);
-      if (!result.success) {
-        Alert.alert('Error', result.error);
-      }
-    } else {
-      Alert.alert('Not Found', 'Product not found');
-    }
-    setShowScanner(false);
-  };
+  const displayProducts =
+    filterType === 'low-stock' ? lowStockProducts : filteredProducts;
 
   return (
     <View style={styles.container}>
       <Searchbar
-        placeholder="Search products..."
+        placeholder="Search inventory..."
         value={searchQuery}
-        onChangeText={setSearchQuery}
+        onChangeText={query => {
+          setSearchQuery(query);
+          search(query);
+        }}
         style={styles.searchBar}
       />
 
-      <FlatList
-        data={filteredProducts}
-        renderItem={({ item }) => (
-          <ProductCard
-            product={item}
-            onPress={() => {
-              const result = addToCart(item, 1);
-              if (!result.success) {
-                Alert.alert('Error', result.error);
-              }
-            }}
-          />
-        )}
-        keyExtractor={item => item.id}
-        numColumns={2}
-        contentContainerStyle={styles.productList}
-      />
+      <View style={styles.filters}>
+        <Chip
+          selected={filterType === 'all'}
+          onPress={() => setFilterType('all')}
+          style={styles.chip}
+        >
+          All Products
+        </Chip>
+        <Chip
+          selected={filterType === 'low-stock'}
+          onPress={() => setFilterType('low-stock')}
+          style={styles.chip}
+        >
+          Low Stock ({lowStockProducts.length})
+        </Chip>
+      </View>
 
-      <CartSummary cart={cart} />
+      <FlatList
+        data={displayProducts}
+        renderItem={({ item }) => <InventoryItem product={item} />}
+        keyExtractor={item => item.id}
+        contentContainerStyle={styles.list}
+      />
 
       <FAB
-        icon="barcode-scan"
+        icon="plus"
         style={styles.fab}
-        onPress={() => setShowScanner(true)}
+        onPress={() => setShowAddModal(true)}
+        label="Add Product"
       />
 
-      <Portal>
-        <BarcodeScannerModal
-          visible={showScanner}
-          onClose={() => setShowScanner(false)}
-          onBarcodeScanned={handleBarcodeScanned}
-        />
-      </Portal>
+      <AddProductModal
+        visible={showAddModal}
+        onClose={() => setShowAddModal(false)}
+      />
     </View>
   );
 };
@@ -86,13 +73,21 @@ const styles = StyleSheet.create({
   searchBar: {
     margin: 16,
   },
-  productList: {
-    padding: 8,
+  filters: {
+    flexDirection: 'row',
+    paddingHorizontal: 16,
+    marginBottom: 8,
+  },
+  chip: {
+    marginRight: 8,
+  },
+  list: {
+    padding: 16,
   },
   fab: {
     position: 'absolute',
     right: 16,
-    bottom: 80,
+    bottom: 16,
     backgroundColor: '#2563eb',
   },
 });
