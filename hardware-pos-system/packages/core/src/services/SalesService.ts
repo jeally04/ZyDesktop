@@ -83,38 +83,38 @@ export class SalesService {
     const averageTransaction = totalTransactions > 0 ? totalRevenue / totalTransactions : 0;
 
     // Top products
-    const productMap = new Map<string, {
-      name: string;
-      quantity: number;
-      revenue: number;
-      profit: number;
-    }>();
+const productMap = new Map<string, {
+  productName: string;
+  quantity: number;
+  revenue: number;
+  profit: number;
+}>();
 
-    completedSales.forEach(sale => {
-      sale.items.forEach(item => {
-        const existing = productMap.get(item.product.id);
-        const itemRevenue = item.product.price * item.quantity;
-        const itemProfit = (item.product.price - item.product.cost) * item.quantity;
+completedSales.forEach(sale => {
+  sale.items.forEach(item => {
+    const existing = productMap.get(item.product.id);
+    const itemRevenue = item.product.price * item.quantity;
+    const itemProfit = (item.product.price - item.product.cost) * item.quantity;
 
-        if (existing) {
-          existing.quantity += item.quantity;
-          existing.revenue += itemRevenue;
-          existing.profit += itemProfit;
-        } else {
-          productMap.set(item.product.id, {
-            name: item.product.name,
-            quantity: item.quantity,
-            revenue: itemRevenue,
-            profit: itemProfit,
-          });
-        }
+    if (existing) {
+      existing.quantity += item.quantity;
+      existing.revenue += itemRevenue;
+      existing.profit += itemProfit;
+    } else {
+      productMap.set(item.product.id, {
+        productName: item.product.name, // ✅ FIXED
+        quantity: item.quantity,
+        revenue: itemRevenue,
+        profit: itemProfit,
       });
-    });
+    }
+  });
+});
 
-    const topProducts = Array.from(productMap.entries())
-      .map(([productId, data]) => ({ productId, ...data }))
-      .sort((a, b) => b.revenue - a.revenue)
-      .slice(0, 10);
+const topProducts = Array.from(productMap.entries())
+  .map(([productId, data]) => ({ productId, ...data }))
+  .sort((a, b) => b.revenue - a.revenue)
+  .slice(0, 10);
 
     // Sales by category
     const categoryMap = new Map<string, { quantity: number; revenue: number }>();
