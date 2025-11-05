@@ -3,12 +3,13 @@ import { View, StyleSheet, FlatList } from 'react-native';
 import { SegmentedButtons, Text } from 'react-native-paper';
 import { format, subDays } from 'date-fns';
 import { SaleCard } from '../components/SaleCard';
+import { Sale } from '../../../core/src/models/Sale'; // ✅ adjust import path as needed
 
 export const SalesScreen = () => {
-  const [period, setPeriod] = useState('today');
-  const [sales, setSales] = useState([]); // Load from database
+  const [period, setPeriod] = useState<'today' | 'week' | 'month'>('today');
+  const [sales, setSales] = useState<Sale[]>([]); // ✅ typed properly
 
-  const filterSales = () => {
+  const filterSales = (): Sale[] => {
     // Filter sales based on period
     return sales;
   };
@@ -29,7 +30,7 @@ export const SalesScreen = () => {
       <FlatList
         data={filterSales()}
         renderItem={({ item }) => <SaleCard sale={item} />}
-        keyExtractor={item => item.id}
+        keyExtractor={item => item.id} // ✅ now works
         contentContainerStyle={styles.list}
         ListEmptyComponent={
           <View style={styles.empty}>

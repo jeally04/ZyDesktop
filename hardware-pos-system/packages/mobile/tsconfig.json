@@ -17,9 +17,10 @@
     "declaration": true,
     "declarationMap": true,
     "sourceMap": true,
-    "composite": true
+    "composite": true,
+    "types": ["node"]
   },
-  "include": ["src", "App.tsx", "../core/src"],
+  "include": ["src", "App.tsx", "../core/src","metro.config.js", "types/**/*.d.ts"],
   "exclude": ["node_modules", "babel.config.js", "metro.config.js"],
   "references": [
     { "path": "../core" }

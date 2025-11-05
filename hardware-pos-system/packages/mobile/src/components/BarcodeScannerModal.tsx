@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Modal, Portal, Text, IconButton } from 'react-native-paper';
-import { Camera, useCameraDevices, useCodeScanner } from 'react-native-vision-camera';
+import { Camera, useCameraDevice, useCodeScanner } from 'react-native-vision-camera';
 
 interface BarcodeScannerModalProps {
   visible: boolean;
@@ -15,13 +15,12 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({
   onBarcodeScanned,
 }) => {
   const [hasPermission, setHasPermission] = useState(false);
-  const devices = useCameraDevices();
-  const device = devices.back;
+  const device = useCameraDevice('back');
 
   useEffect(() => {
     (async () => {
       const status = await Camera.requestCameraPermission();
-      setHasPermission(status === 'authorized');
+      setHasPermission((status as string) === 'authorized');
     })();
   }, []);
 
